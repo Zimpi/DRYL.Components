@@ -88,7 +88,9 @@ point at its own origin. It does not lower the bar for any other JS library.
 
 Check: `rg -n '<PackageReference' code/*/*.csproj` — currently **green**: all
 `<PackageReference>` entries are either `Markdig` or `Microsoft.*` packages
-(`Microsoft.Agents.AI`, `Microsoft.AspNetCore.Components.Web`).
+(`Microsoft.Agents.AI`, `Microsoft.AspNetCore.Components.Web`), plus
+`System.Text.Json` in the Agents package as a security floor for a version
+`Microsoft.Agents.AI` already brings in.
 
 ### CODE-04 — XML doc comments
 
