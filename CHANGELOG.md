@@ -14,6 +14,18 @@ Version bump guide:
 
 ## [Unreleased]
 
+## [3.19.1] — 2026-12-14
+
+A security update of the packages DRYL depends on. Nothing changes in the components. Agents 0.27.1 ships with it.
+
+### Fixed
+- `DRYL.Components` — On `net10.0` the package now requires `Microsoft.AspNetCore.Components.Web` 10.0.16 or later. Before, it could resolve `Microsoft.Extensions.Validation` 10.0.0, which has a known denial-of-service vulnerability (CVE-2026-136568) and raised the NuGet warning NU1903. If your `net10.0` project references an older 10.0.x ASP.NET Core package directly, raise it to 10.0.16 as well.
+
+## [Agents 0.27.1] — 2026-12-14
+
+### Fixed
+- `DRYL.Components.Agents` — On `net8.0` and `net9.0` the package now requires `System.Text.Json` 10.0.16 or later. Before, the Microsoft Agent Framework brought in 10.0.13, which has two known denial-of-service vulnerabilities (CVE-2026-128145, CVE-2026-136570). On `net10.0` it requires `Microsoft.AspNetCore.Components.Web` 10.0.16 or later, as the core package does.
+
 ## [3.19.0] — 2026-11-25
 
 A Markdown editor: one field with a formatting toolbar and a switch between the source and its rendered preview, bound and validated like a text area, and AI-native. Five text-formatting icons come with it.
