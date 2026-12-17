@@ -14,6 +14,13 @@ Version bump guide:
 
 ## [Unreleased]
 
+## [3.20.0] — 2026-12-18
+
+A new icon. Nothing else changes.
+
+### Added
+- `DrylIcon` — `Scale` (lucide `scale`), for law, justice and anything weighed against a rule.
+
 ## [3.19.1] — 2026-12-14
 
 A security update of the packages DRYL depends on. Nothing changes in the components. Agents 0.27.1 ships with it.
