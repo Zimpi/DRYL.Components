@@ -379,7 +379,9 @@
         if (!_disposed && (Open || generation != _exitGeneration)) return;
         try
         {
-            await JS.InvokeVoidAsync("dryl.popover.close", _anchor);
+            // On disposal the anchor has already left the page; the panel, under
+            // <body>, is what JS can still find.
+            await JS.InvokeVoidAsync("dryl.popover.close", _anchor, _panel);
         }
         catch (JSDisconnectedException) { /* circuit closing */ }
         catch (JSException) { /* element gone */ }

@@ -369,8 +369,12 @@ no way to ask the panel to keep focus.
 - The panel keeps its distance from the trigger across a reposition.
 - The inline placement styles the portal applied are cleared when the popover
   closes.
-- A popover disposed while open returns its panel node to the anchor, so no node
-  outlives the component under `<body>`.
+- A popover disposed while open or while closing leaves no node under `<body>`.
+  If its anchor is still on the page, the panel returns to it. If the anchor has
+  gone — the ordinary case, since Blazor removes the markup before the disposal
+  reaches the browser — the panel plays its exit, or the rest of it, and is then
+  removed.
+- A panel that outlives its component for the length of that exit is `inert`.
 - A popover disposed while open removes the listeners the portal registered, so
   none of them outlives the component.
 - Tearing the portal down on a circuit that is closing raises nothing.
@@ -610,6 +614,13 @@ no way to ask the panel to keep focus.
   request still makes that continuation inert. The tests hold interop responses
   and dispatch the queued watchdog continuation explicitly; bUnit executes no
   actual CSS animation.
+
+- **Disposal in a real browser:** `tests/DRYL.BrowserTests/PopoverTests.cs` holds
+  the trigger in a `DrylPresence` that leaves, with the popover closing and with
+  it still open, with and without reduced motion. Before the fix every case left
+  the panel under `<body>`: `dryl.popover.close` received the anchor as `null`,
+  because Blazor had already removed the element its reference is queried by.
+  `close` now takes the panel as well and finds the anchor through it.
 
 - **Both color modes** — the panel's whole surface is tokens: `--panel-float`,
   `--glass-fx-float`, `--line-strong`, `--r-md`, `--shadow-lg`, `--sp-2`,

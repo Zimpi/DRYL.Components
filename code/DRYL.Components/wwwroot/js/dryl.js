@@ -691,7 +691,9 @@ window.dryl.menu = (() => {
  * created by a backdrop-filter / transform on a glass surface.
  *
  *   open(anchor, panel, dotnetRef, opts)  — portal, position, listen
- *   close(anchor)                         — restore the panel, clean up
+ *   close(anchor, panel)                  — restore the panel, clean up; a
+ *                                           panel whose anchor has left the
+ *                                           page fades out and is removed
  *   releaseFocus(anchor)                  — hand focus back to whatever had
  *                                           it before the panel took it, but
  *                                           only while focus is still inside
@@ -714,6 +716,7 @@ window.dryl.popover = (() => {
     const GAP  = 4;   // matches --sp-1: gap between trigger and panel
     const EDGE = 4;   // min viewport inset when clamping
     const state = new WeakMap(); // anchor -> { panel, onScroll, onResize, onDocClick, trigger }
+    const anchors = new WeakMap(); // portaled panel -> anchor, for a close that arrives after the anchor is gone
 
     // Re-inserting a node into the DOM resets scrollTop/scrollLeft on it and on
     // every scrollable descendant. So a portal built out of appendChild alone
@@ -1058,6 +1061,7 @@ window.dryl.popover = (() => {
             document.addEventListener('pointerdown', onDocClick, true);
         }
 
+        anchors.set(panel, anchor);
         state.set(anchor, { panel, onScroll, onResize, onDocClick, onAnchorTab, onMorphEnd, returnFocus,
                             trigger: claimTrigger(anchor, opts.role, true) });
     }
@@ -1081,7 +1085,12 @@ window.dryl.popover = (() => {
         target.focus();
     }
 
-    function close(anchor) {
+    function close(anchor, panel) {
+        // A disposed popover closes after Blazor has taken its markup off the
+        // page, and Blazor resolves an ElementReference by querying the
+        // document: the anchor arrives as null. The panel is still findable,
+        // because the portal moved it out of the markup that was removed.
+        anchor = anchor || anchors.get(panel);
         const s = state.get(anchor);
         if (!s) return;
         window.removeEventListener('scroll', s.onScroll, true);
@@ -1111,13 +1120,20 @@ window.dryl.popover = (() => {
 
         // Return the panel to its original slot (it is the anchor's last child)
         // and clear the styles/marker applied while portaled.
-        s.panel.removeAttribute('data-dryl-positioned');
+        // Without an anchor on the page there is no slot to return to.
         if (s.onMorphEnd) {
             s.panel.removeEventListener('animationend', s.onMorphEnd);
             s.panel.removeEventListener('animationcancel', s.onMorphEnd);
         }
         s.panel.removeAttribute('data-dryl-morphing');
         anchor.removeAttribute('data-dryl-morphing');
+        anchors.delete(s.panel);
+        if (!anchor.isConnected) {
+            state.delete(anchor);
+            leave(s.panel);
+            return;
+        }
+        s.panel.removeAttribute('data-dryl-positioned');
         s.panel.style.top = '';
         s.panel.style.left = '';
         s.panel.style.width = '';
@@ -1130,6 +1146,17 @@ window.dryl.popover = (() => {
         moveKeepingScroll(s.panel, () => anchor.appendChild(s.panel));
 
         state.delete(anchor);
+    }
+
+    /* Take a panel off the page whose component is gone. It plays the same exit
+     * as any other close — or the rest of it, if it was already leaving — and
+     * cannot be reached meanwhile: nothing answers its events any more. */
+    function leave(panel) {
+        panel.inert = true;
+        panel.classList.add('is-exiting');
+        const exits = panel.getAnimations({ subtree: true })
+            .filter(a => String(a.animationName).startsWith('popover-morph-out'));
+        Promise.allSettled(exits.map(a => a.finished)).then(() => panel.remove());
     }
 
     return { open, close, releaseFocus, claimTrigger };

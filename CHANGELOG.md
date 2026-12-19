@@ -14,6 +14,13 @@ Version bump guide:
 
 ## [Unreleased]
 
+## [3.20.1] — 2026-12-19
+
+A popover no longer stays on screen after the part of the page it belonged to has gone.
+
+### Fixed
+- `DrylPopover` — A popover removed from the page while it was open, or while it was still closing, left its panel behind: visible, dead to clicks and there until a reload. This happened whenever a toolbar or menu bar disappeared together with the popover in it. The panel now plays its exit and is removed. The same holds for everything built on `DrylPopover`, such as `DrylMenu`, `DrylSelect`, `DrylAutocomplete` and the pickers.
+
 ## [3.20.0] — 2026-12-18
 
 A new icon. Nothing else changes.

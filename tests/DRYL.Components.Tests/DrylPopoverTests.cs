@@ -391,6 +391,18 @@ public class DrylPopoverTests : BunitContext
     }
 
     [Fact]
+    public async Task Disposal_hands_JS_the_panel_because_the_anchor_is_already_off_the_page()
+    {
+        var cut = RenderPopover();
+        cut.Find(TriggerSelector).Click();
+
+        await cut.InvokeAsync(async () => await cut.Instance.DisposeAsync());
+
+        var close = Assert.Single(JSInterop.Invocations["dryl.popover.close"]);
+        Assert.Equal([cut.Instance.AnchorElement, cut.Instance.PanelElement], close.Arguments);
+    }
+
+    [Fact]
     public async Task Disposal_during_focus_release_does_not_resume_the_close_request()
     {
         var release = JSInterop.SetupVoid("dryl.popover.releaseFocus", _ => true);

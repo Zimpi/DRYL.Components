@@ -148,6 +148,21 @@
         </DrylReveal>
         <button id="reveal-add" type="button" @onclick="() => _revealTiles++">Add tile</button>
     </section>
+
+    <section id="popover-scene" class="fixture-scene">
+        <h2>Popover in a bar that leaves</h2>
+        <button id="popover-bar-show" type="button" @onclick="() => _popoverBarVisible = true">Show bar</button>
+        <button id="popover-bar-hide" type="button" @onclick="() => _popoverBarVisible = false">Hide bar</button>
+        <output id="popover-bar-state">@(_popoverBarVisible ? "shown" : "hidden")</output>
+        <DrylPresence Visible="_popoverBarVisible" Transition="PresenceTransition.Scale" Speed="PresenceSpeed.Fast">
+            <DrylPopover PanelAriaLabel="Fixture popover">
+                <TriggerContent><button id="popover-trigger" type="button">Colour</button></TriggerContent>
+                <PanelContent>
+                    <button id="popover-inside" type="button" @onclick="() => _popoverBarVisible = false">Pick and hide bar</button>
+                </PanelContent>
+            </DrylPopover>
+        </DrylPresence>
+    </section>
 </main>
 
 @code {
@@ -167,6 +182,7 @@
     private int _canvasEdits;
     private int _voiceChanges;
     private int _revealTiles = 40;
+    private bool _popoverBarVisible = true;
     private AiState _auraState = AiState.Active;
     private string? _activeStep = "first";
     private string _name = "";
